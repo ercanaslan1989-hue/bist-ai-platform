@@ -34,6 +34,7 @@ def async_retry(
     base_delay_seconds: float = 0.5,
     max_delay_seconds: float = 8.0,
     retry_on: tuple[type[Exception], ...] = (Exception,),
+    raise_last_error_on_exhaustion: bool = False,
 ) -> Callable[[Callable[P, Awaitable[T]]], Callable[P, Awaitable[T]]]:
     """Üstel geri çekilme (exponential backoff) ile async yeniden deneme dekoratörü.
 
@@ -45,6 +46,8 @@ def async_retry(
         base_delay_seconds: İlk yeniden deneme öncesi bekleme süresi.
         max_delay_seconds: Bekleme süresinin üst sınırı.
         retry_on: Yeniden denemeyi tetikleyecek istisna türleri.
+        raise_last_error_on_exhaustion: Son deneme de başarısız olursa
+            ``MaxRetriesExceededError`` yerine son istisnayı yeniden yükseltir.
     """
 
     def decorator(func: Callable[P, Awaitable[T]]) -> Callable[P, Awaitable[T]]:
@@ -54,7 +57,7 @@ def async_retry(
             for attempt in range(1, max_attempts + 1):
                 try:
                     return await func(*args, **kwargs)
-                except retry_on as exc:  # type: ignore[misc]
+                except retry_on as exc:
                     last_error = exc
                     if attempt == max_attempts:
                         break
@@ -70,6 +73,8 @@ def async_retry(
                     )
                     await asyncio.sleep(delay)
             assert last_error is not None  # pragma: no cover - mantıksal garanti
+            if raise_last_error_on_exhaustion:
+                raise last_error
             raise MaxRetriesExceededError(max_attempts, last_error)
 
         return wrapper
@@ -113,7 +118,7 @@ class AsyncRateLimiter:
         """Eşzamanlılık iznini serbest bırakır."""
         self._semaphore.release()
 
-    async def __aenter__(self) -> "AsyncRateLimiter":
+    async def __aenter__(self) -> AsyncRateLimiter:
         await self.acquire()
         return self
 
