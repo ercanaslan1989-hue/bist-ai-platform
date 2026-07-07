@@ -10,7 +10,7 @@ bir çağrıda birleştirir. Scheduler modülü (ileriki faz), bu pipeline'ı
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 
 import pandas as pd
 

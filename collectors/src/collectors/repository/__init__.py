@@ -15,7 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from bist_database.models.instruments import Instrument, InstrumentType
+from bist_database.models.instruments import Instrument
 from bist_database.models.price_history import PriceHistory, RawTextItem
 
 

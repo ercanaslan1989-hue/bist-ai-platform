@@ -5,7 +5,7 @@ from typing import Any
 
 import pytest
 
-from collectors.interfaces import FetchParams, IDataSourceAdapter, RawDataBatch, RawDataRecord
+from collectors.interfaces import FetchParams, RawDataBatch, RawDataRecord
 from collectors.pipelines import PriceCollectionPipeline
 
 

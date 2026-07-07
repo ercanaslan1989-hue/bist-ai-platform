@@ -13,7 +13,7 @@ istatistiksel bulgular üretir (bkz. Belge 01, madde 1).
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from itertools import combinations
 
 import pandas as pd

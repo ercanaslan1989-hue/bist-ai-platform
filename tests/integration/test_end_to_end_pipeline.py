@@ -32,11 +32,9 @@ for _pkg_src in ("shared/src", "database/src", "collectors/src", "ai_engine/src"
 
 from bist_database.base import Base  # noqa: E402
 from bist_database.models.instruments import Instrument, InstrumentType  # noqa: E402
-from bist_database.repository import BaseRepository  # noqa: E402
 from bist_database.session import create_session_factory  # noqa: E402
 from collectors.interfaces import RawDataRecord  # noqa: E402
 from collectors.normalizers import normalize_is_yatirim_price_bar  # noqa: E402
-from collectors.repository import PriceHistoryRepository  # noqa: E402
 from collectors.validators import has_blocking_errors, validate_price_bar  # noqa: E402
 
 
