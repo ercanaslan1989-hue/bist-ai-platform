@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bist-database"
+version = "0.1.0"
+description = "BIST AI Platformu - SQLAlchemy Base, async engine/session ve repository temel sınıfları"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "bist-shared",
+    "sqlalchemy[asyncio]>=2.0.30,<2.1",
+    "asyncpg>=0.30,<0.31",
+    "alembic>=1.13,<2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2,<9.0",
+    "pytest-asyncio>=0.23,<0.24",
+    "aiosqlite>=0.20,<0.21",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

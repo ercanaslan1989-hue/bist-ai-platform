@@ -1,0 +1,42 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# --- Node / Frontend ---
+node_modules/
+dist/
+build/
+.vite/
+
+# --- Ortam / Sırlar ---
+.env
+.env.*
+!.env.example
+
+# --- IDE ---
+.vscode/
+.idea/
+
+# --- Docker ---
+*.log
+
+# --- AI Engine artifacts ---
+ai_engine/artifacts/
+*.pkl
+*.joblib
+
+# --- İşletim sistemi ---
+.DS_Store
+Thumbs.db
