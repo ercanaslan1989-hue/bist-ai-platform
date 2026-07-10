@@ -4,8 +4,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ai_engine.pipeline.daily_ranking import DailyRankingPipeline
 from ai_engine.patterns.discovery import FeatureCondition, PatternResult
+from ai_engine.pipeline.daily_ranking import DailyRankingPipeline
 
 
 def _make_ohlcv(seed: int, *, trend: float = 0.2, n: int = 250) -> pd.DataFrame:
@@ -59,7 +59,9 @@ def test_pipeline_produces_ranking(multi_symbol_ohlcv: dict[str, pd.DataFrame]) 
     assert ai_scores == sorted(ai_scores, reverse=True)
 
 
-def test_pipeline_generates_explanation_per_instrument(multi_symbol_ohlcv: dict[str, pd.DataFrame]) -> None:
+def test_pipeline_generates_explanation_per_instrument(
+    multi_symbol_ohlcv: dict[str, pd.DataFrame]
+) -> None:
     pipeline = DailyRankingPipeline(min_bars_required=200)
     report = pipeline.run(multi_symbol_ohlcv)
 

@@ -65,7 +65,9 @@ def macd(close: pd.Series, fast: int = 12, slow: int = 26, signal: int = 9) -> p
     macd_line = ema_fast - ema_slow
     signal_line = macd_line.ewm(span=signal, adjust=False, min_periods=signal).mean()
     histogram = macd_line - signal_line
-    return pd.DataFrame({"macd_line": macd_line, "signal_line": signal_line, "histogram": histogram})
+    return pd.DataFrame(
+        {"macd_line": macd_line, "signal_line": signal_line, "histogram": histogram}
+    )
 
 
 def bollinger_bands(close: pd.Series, window: int = 20, num_std: float = 2.0) -> pd.DataFrame:
@@ -83,16 +85,20 @@ def bollinger_bands(close: pd.Series, window: int = 20, num_std: float = 2.0) ->
     bandwidth = (upper - lower) / middle.replace(0, np.nan)
     percent_b = (close - lower) / (upper - lower).replace(0, np.nan)
     return pd.DataFrame(
-        {"upper": upper, "middle": middle, "lower": lower, "bandwidth": bandwidth, "percent_b": percent_b}
+        {
+            "upper": upper,
+            "middle": middle,
+            "lower": lower,
+            "bandwidth": bandwidth,
+            "percent_b": percent_b,
+        }
     )
 
 
 def true_range(high: pd.Series, low: pd.Series, close: pd.Series) -> pd.Series:
     """Gerçek Aralık (True Range) — ATR'nin temel bileşeni."""
     prev_close = close.shift(1)
-    ranges = pd.concat(
-        [high - low, (high - prev_close).abs(), (low - prev_close).abs()], axis=1
-    )
+    ranges = pd.concat([high - low, (high - prev_close).abs(), (low - prev_close).abs()], axis=1)
     return ranges.max(axis=1)
 
 
@@ -111,14 +117,24 @@ def adx(high: pd.Series, low: pd.Series, close: pd.Series, window: int = 14) -> 
     up_move = high.diff()
     down_move = -low.diff()
 
-    plus_dm = pd.Series(np.where((up_move > down_move) & (up_move > 0), up_move, 0.0), index=high.index)
-    minus_dm = pd.Series(np.where((down_move > up_move) & (down_move > 0), down_move, 0.0), index=high.index)
+    plus_dm = pd.Series(
+        np.where((up_move > down_move) & (up_move > 0), up_move, 0.0), index=high.index
+    )
+    minus_dm = pd.Series(
+        np.where((down_move > up_move) & (down_move > 0), down_move, 0.0), index=high.index
+    )
 
     tr = true_range(high, low, close)
     atr_smoothed = tr.ewm(alpha=1 / window, min_periods=window, adjust=False).mean()
 
-    plus_di = 100 * (plus_dm.ewm(alpha=1 / window, min_periods=window, adjust=False).mean() / atr_smoothed.replace(0, np.nan))
-    minus_di = 100 * (minus_dm.ewm(alpha=1 / window, min_periods=window, adjust=False).mean() / atr_smoothed.replace(0, np.nan))
+    plus_di = 100 * (
+        plus_dm.ewm(alpha=1 / window, min_periods=window, adjust=False).mean()
+        / atr_smoothed.replace(0, np.nan)
+    )
+    minus_di = 100 * (
+        minus_dm.ewm(alpha=1 / window, min_periods=window, adjust=False).mean()
+        / atr_smoothed.replace(0, np.nan)
+    )
 
     dx = 100 * (plus_di - minus_di).abs() / (plus_di + minus_di).replace(0, np.nan)
     return dx.ewm(alpha=1 / window, min_periods=window, adjust=False).mean()
@@ -130,7 +146,9 @@ def obv(close: pd.Series, volume: pd.Series) -> pd.Series:
     return (direction * volume).cumsum()
 
 
-def vwap(high: pd.Series, low: pd.Series, close: pd.Series, volume: pd.Series, window: int = 20) -> pd.Series:
+def vwap(
+    high: pd.Series, low: pd.Series, close: pd.Series, volume: pd.Series, window: int = 20
+) -> pd.Series:
     """Hacim Ağırlıklı Ortalama Fiyat (Rolling VWAP).
 
     Not: Klasik (gün içi) VWAP tek bir seans içindeki verilerle hesaplanır;
@@ -190,6 +208,7 @@ def trend_strength(close: pd.Series, window: int = 20) -> pd.Series:
     normalize edilmiştir, böylece farklı fiyat seviyelerindeki hisseler
     karşılaştırılabilir).
     """
+
     def _slope(window_values: np.ndarray) -> float:
         if np.any(np.isnan(window_values)):
             return np.nan
@@ -201,7 +220,9 @@ def trend_strength(close: pd.Series, window: int = 20) -> pd.Series:
     return close.rolling(window=window, min_periods=window).apply(_slope, raw=True)
 
 
-def support_resistance(high: pd.Series, low: pd.Series, close: pd.Series, window: int = 20) -> pd.DataFrame:
+def support_resistance(
+    high: pd.Series, low: pd.Series, close: pd.Series, window: int = 20
+) -> pd.DataFrame:
     """Destek/Direnç seviyeleri — rolling min/max ve fiyatın bu seviyelere uzaklığı (%).
 
     Returns:

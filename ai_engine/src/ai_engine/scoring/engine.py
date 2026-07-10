@@ -70,7 +70,9 @@ class AIScoringEngine:
             last["ema_100"] > last["ema_200"],
         ]
         valid_checks = [c for c in checks if not pd.isna(c)]
-        alignment_score = (sum(bool(c) for c in valid_checks) / len(valid_checks) * 100) if valid_checks else 50.0
+        alignment_score = (
+            (sum(bool(c) for c in valid_checks) / len(valid_checks) * 100) if valid_checks else 50.0
+        )
 
         adx = last.get("adx_14", 0.0)
         adx = 0.0 if pd.isna(adx) else adx
@@ -95,7 +97,11 @@ class AIScoringEngine:
         if len(obv_series) >= 20:
             obv_change = obv_series.iloc[-1] - obv_series.iloc[-20]
             obv_std = obv_series.diff().std()
-            obv_z = 0.0 if not obv_std or pd.isna(obv_std) or obv_std == 0 else obv_change / (obv_std * math.sqrt(20))
+            obv_z = (
+                0.0
+                if not obv_std or pd.isna(obv_std) or obv_std == 0
+                else obv_change / (obv_std * math.sqrt(20))
+            )
             obv_component = _clip(50 + obv_z * 15)
         else:
             obv_component = 50.0
@@ -103,7 +109,7 @@ class AIScoringEngine:
         return round(0.6 * volume_component + 0.4 * obv_component, 2)
 
     def fresh_money_score(self, features: pd.DataFrame) -> float:
-        """"Yeni Para Girişi" metriğine dayalı skor (0-100)."""
+        """ "Yeni Para Girişi" metriğine dayalı skor (0-100)."""
         last = features.iloc[-1]
         raw = last.get("fresh_money_inflow_5", 0.0)
         raw = 0.0 if pd.isna(raw) else raw
@@ -143,7 +149,9 @@ class AIScoringEngine:
             return 50.0  # nötr: hiçbir örüntü eşleşmedi
 
         total_weight = sum(max(p.lift, 0.01) for p in matched_patterns)
-        weighted_precision = sum(p.precision * max(p.lift, 0.01) for p in matched_patterns) / total_weight
+        weighted_precision = (
+            sum(p.precision * max(p.lift, 0.01) for p in matched_patterns) / total_weight
+        )
         return round(_clip(weighted_precision * 100), 2)
 
     def confidence_score(self, matched_patterns: list[PatternResult]) -> float:
@@ -161,7 +169,9 @@ class AIScoringEngine:
             significance_component = _clip((1 - min(p.p_value, 1.0)) * 100)
             ci_width = p.wilson_upper - p.wilson_lower
             ci_component = _clip((1 - ci_width) * 100)
-            scores.append(0.4 * sample_component + 0.35 * significance_component + 0.25 * ci_component)
+            scores.append(
+                0.4 * sample_component + 0.35 * significance_component + 0.25 * ci_component
+            )
 
         return round(sum(scores) / len(scores), 2)
 
@@ -172,7 +182,9 @@ class AIScoringEngine:
         çeker (yatırım tavsiyesi değil — yalnızca "yüksek oynaklık ortamında
         istatistiksel güven daha temkinli yorumlanmalı" ilkesini yansıtır).
         """
-        weighted_sum = sum(component_scores.get(name, 50.0) * weight for name, weight in self._weights.items())
+        weighted_sum = sum(
+            component_scores.get(name, 50.0) * weight for name, weight in self._weights.items()
+        )
         risk_adjustment = 1 - (risk_score / 100) * 0.15  # en fazla %15 aşağı çekme
         return round(_clip(weighted_sum * risk_adjustment), 2)
 

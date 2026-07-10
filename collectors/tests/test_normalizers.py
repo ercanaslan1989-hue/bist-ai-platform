@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 import pytest
 
@@ -68,7 +68,7 @@ def test_normalize_kap_announcement_defaults_publish_date_when_missing() -> None
 
     item = normalize_kap_announcement(record)
 
-    assert item["published_at"].tzinfo == timezone.utc
+    assert item["published_at"].tzinfo == UTC
 
 
 def test_normalize_tefas_fund_bar_success() -> None:

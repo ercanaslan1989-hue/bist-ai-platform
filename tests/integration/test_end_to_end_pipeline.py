@@ -12,7 +12,7 @@ testidir (bkz. Belge 10, madde 9 — kök ``tests/integration``).
 from __future__ import annotations
 
 import sys
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import numpy as np
@@ -91,7 +91,11 @@ async def test_end_to_end_collect_store_analyze(sqlite_session_factory) -> None:
 
     # 1) Enstrümanı önceden kaydet (referans bütünlüğü — bkz. Belge 08).
     async with sqlite_session_factory() as session:
-        session.add(Instrument(symbol=symbol, name="Türk Hava Yolları", instrument_type=InstrumentType.STOCK))
+        session.add(
+            Instrument(
+                symbol=symbol, name="Türk Hava Yolları", instrument_type=InstrumentType.STOCK
+            )
+        )
         await session.commit()
 
     # 2) Ham veriyi üret, normalize et, doğrula (collectors pipeline'ının
@@ -117,7 +121,7 @@ async def test_end_to_end_collect_store_analyze(sqlite_session_factory) -> None:
         instrument_id = (
             await session.execute(select(Instrument.id).where(Instrument.symbol == symbol))
         ).scalar_one()
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         for bar in normalized_bars:
             session.add(
                 PriceHistory(
@@ -167,4 +171,6 @@ async def test_end_to_end_collect_store_analyze(sqlite_session_factory) -> None:
     assert symbol in explanation
     assert "yatırım tavsiyesi değildir" in explanation
 
-    print(f"\n[Entegrasyon Testi] {symbol}: AI Skoru={score.ai_score}, Güven={score.confidence_score}")
+    print(
+        f"\n[Entegrasyon Testi] {symbol}: AI Skoru={score.ai_score}, Güven={score.confidence_score}"
+    )

@@ -99,9 +99,7 @@ class TwoProportionTestResult:
     p_value: float
 
 
-def two_proportion_z_test(
-    count1: int, n1: int, count2: int, n2: int
-) -> TwoProportionTestResult:
+def two_proportion_z_test(count1: int, n1: int, count2: int, n2: int) -> TwoProportionTestResult:
     """İki bağımsız oranın (örn. "örüntülü" vs "baz oran") istatistiksel olarak
     farklı olup olmadığını test eder (iki örneklemli z-testi).
 

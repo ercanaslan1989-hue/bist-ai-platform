@@ -46,12 +46,18 @@ class OpportunityRadar:
 
     def _evaluate(self, score: ScoreResult) -> tuple[bool, tuple[str, ...]]:
         checks: list[tuple[bool, str]] = [
-            (score.ai_score >= self._criteria.min_ai_score, f"AI skoru >= {self._criteria.min_ai_score}"),
+            (
+                score.ai_score >= self._criteria.min_ai_score,
+                f"AI skoru >= {self._criteria.min_ai_score}",
+            ),
             (
                 score.confidence_score >= self._criteria.min_confidence_score,
                 f"Güven skoru >= {self._criteria.min_confidence_score}",
             ),
-            (score.risk_score <= self._criteria.max_risk_score, f"Risk skoru <= {self._criteria.max_risk_score}"),
+            (
+                score.risk_score <= self._criteria.max_risk_score,
+                f"Risk skoru <= {self._criteria.max_risk_score}",
+            ),
             (
                 score.matched_pattern_count >= self._criteria.min_pattern_count,
                 f"En az {self._criteria.min_pattern_count} örüntü eşleşmesi",

@@ -10,7 +10,7 @@ bir çağrıda birleştirir. Scheduler modülü (ileriki faz), bu pipeline'ı
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pandas as pd
 
@@ -88,7 +88,7 @@ class DailyRankingPipeline:
             top_n: Sıralamada döndürülecek azami enstrüman sayısı.
         """
         patterns_by_symbol = patterns_by_symbol or {}
-        report = DailyRankingReport(generated_at=datetime.now(timezone.utc))
+        report = DailyRankingReport(generated_at=datetime.now(UTC))
         scores: dict[str, ScoreResult] = {}
 
         for symbol, ohlcv in ohlcv_by_symbol.items():
@@ -108,7 +108,7 @@ class DailyRankingPipeline:
                 report.instrument_reports[symbol] = InstrumentReport(
                     symbol=symbol, score=score, explanation=explanation
                 )
-            except Exception as exc:  # noqa: BLE001 - tek enstrüman hatası tüm pipeline'ı düşürmez
+            except Exception as exc:  # tek enstrüman hatası tüm pipeline'ı düşürmez
                 logger.warning("daily_ranking_symbol_failed", symbol=symbol, error=str(exc))
                 report.failed_symbols[symbol] = str(exc)
 

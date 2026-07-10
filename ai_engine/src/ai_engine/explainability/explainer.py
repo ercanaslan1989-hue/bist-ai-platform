@@ -16,8 +16,7 @@ from ai_engine.patterns.discovery import PatternResult
 from ai_engine.scoring.engine import ScoreResult
 
 DISCLAIMER = (
-    "Bu içerik geçmiş veriye dayalı istatistiksel bir analizdir; "
-    "yatırım tavsiyesi değildir."
+    "Bu içerik geçmiş veriye dayalı istatistiksel bir analizdir; " "yatırım tavsiyesi değildir."
 )
 
 
@@ -33,9 +32,13 @@ def _rsi_bullet(rsi_value: float) -> ExplanationBullet | None:
     if pd.isna(rsi_value):
         return None
     if rsi_value <= 30:
-        return ExplanationBullet(f"RSI {rsi_value:.0f} seviyesinde (aşırı satım bölgesi).", "momentum")
+        return ExplanationBullet(
+            f"RSI {rsi_value:.0f} seviyesinde (aşırı satım bölgesi).", "momentum"
+        )
     if rsi_value >= 70:
-        return ExplanationBullet(f"RSI {rsi_value:.0f} seviyesinde (aşırı alım bölgesi).", "momentum")
+        return ExplanationBullet(
+            f"RSI {rsi_value:.0f} seviyesinde (aşırı alım bölgesi).", "momentum"
+        )
     return ExplanationBullet(f"RSI {rsi_value:.0f} seviyesinde.", "momentum")
 
 
@@ -56,9 +59,13 @@ def _macd_crossover_bullet(macd_histogram: pd.Series) -> ExplanationBullet | Non
         return None
     previous, current = recent.iloc[-2], recent.iloc[-1]
     if previous <= 0 < current:
-        return ExplanationBullet("MACD, sinyal çizgisinin üzerine yeni pozitif kesişim yaptı.", "trend")
+        return ExplanationBullet(
+            "MACD, sinyal çizgisinin üzerine yeni pozitif kesişim yaptı.", "trend"
+        )
     if previous >= 0 > current:
-        return ExplanationBullet("MACD, sinyal çizgisinin altına yeni negatif kesişim yaptı.", "trend")
+        return ExplanationBullet(
+            "MACD, sinyal çizgisinin altına yeni negatif kesişim yaptı.", "trend"
+        )
     return None
 
 
@@ -67,7 +74,9 @@ def _ema_alignment_bullet(last_row: pd.Series) -> ExplanationBullet | None:
     if pd.isna(ema20) or pd.isna(ema50):
         return None
     if ema20 > ema50:
-        return ExplanationBullet("EMA20, EMA50 üzerine çıktı (kısa vadeli yükseliş eğilimi).", "trend")
+        return ExplanationBullet(
+            "EMA20, EMA50 üzerine çıktı (kısa vadeli yükseliş eğilimi).", "trend"
+        )
     return ExplanationBullet("EMA20, EMA50 altında (kısa vadeli düşüş eğilimi).", "trend")
 
 
@@ -80,7 +89,9 @@ def _fresh_money_bullet(fresh_money_score: float) -> ExplanationBullet | None:
 
 
 def _pattern_bullet(pattern: PatternResult) -> ExplanationBullet:
-    target_horizon = pattern.target_column.split("_")[1] if "_" in pattern.target_column else "belirli süre"
+    target_horizon = (
+        pattern.target_column.split("_")[1] if "_" in pattern.target_column else "belirli süre"
+    )
     return ExplanationBullet(
         f"Son {pattern.sample_size} benzer örneğin %{pattern.precision * 100:.0f}'i "
         f"{target_horizon} içinde hedef yönde hareket etmiştir "

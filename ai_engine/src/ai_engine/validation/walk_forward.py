@@ -82,7 +82,9 @@ def rolling_window_split(
     while start + train_size + test_size <= n_samples:
         train_indices = np.arange(start, start + train_size)
         test_indices = np.arange(start + train_size, start + train_size + test_size)
-        yield FoldIndices(fold_number=fold_number, train_indices=train_indices, test_indices=test_indices)
+        yield FoldIndices(
+            fold_number=fold_number, train_indices=train_indices, test_indices=test_indices
+        )
         fold_number += 1
         start += step
 
@@ -104,7 +106,9 @@ def expanding_window_split(
     while train_end + test_size <= n_samples:
         train_indices = np.arange(0, train_end)
         test_indices = np.arange(train_end, train_end + test_size)
-        yield FoldIndices(fold_number=fold_number, train_indices=train_indices, test_indices=test_indices)
+        yield FoldIndices(
+            fold_number=fold_number, train_indices=train_indices, test_indices=test_indices
+        )
         fold_number += 1
         train_end += step
 

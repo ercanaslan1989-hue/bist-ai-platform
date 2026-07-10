@@ -7,7 +7,7 @@ alan adlarını bilir; pipeline/validator katmanları bu detaydan habersizdir.
 
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import Any
 
 from bist_shared.exceptions import ValidationAppError
@@ -19,7 +19,10 @@ def _parse_decimal(value: Any) -> float:
     if isinstance(value, int | float):
         return float(value)
     if isinstance(value, str):
-        cleaned = value.strip().replace(".", "").replace(",", ".") if "," in value else value.strip()
+        if "," in value:
+            cleaned = value.strip().replace(".", "").replace(",", ".")
+        else:
+            cleaned = value.strip()
         try:
             return float(cleaned)
         except ValueError as exc:
@@ -65,10 +68,10 @@ def normalize_kap_announcement(record: RawDataRecord) -> dict[str, Any]:
         published_at = (
             datetime.fromisoformat(str(published_raw))
             if published_raw
-            else datetime.now(timezone.utc)
+            else datetime.now(UTC)
         )
         if published_at.tzinfo is None:
-            published_at = published_at.replace(tzinfo=timezone.utc)
+            published_at = published_at.replace(tzinfo=UTC)
         return {
             "symbol": payload.get("stockCode") or payload.get("mkkMemberOid"),
             "source_type": "kap",

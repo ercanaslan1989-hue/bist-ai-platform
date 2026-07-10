@@ -81,7 +81,7 @@ class Settings(BaseSettings):
         return normalized
 
     @model_validator(mode="after")
-    def _validate_production_secrets(self) -> "Settings":
+    def _validate_production_secrets(self) -> Settings:
         """[REVİZYON — Denetim Belgesi 12] Üretimde zayıf/varsayılan sırlara izin verilmez."""
         if self.app_env == Environment.PRODUCTION:
             if self.jwt_secret_key in {"change-this-in-production", ""}:

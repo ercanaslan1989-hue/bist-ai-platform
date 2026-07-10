@@ -175,13 +175,15 @@ def test_support_resistance_support_lte_resistance(close_series: pd.Series) -> N
 
 
 def test_fresh_money_inflow_positive_for_rising_price_and_volume_surge() -> None:
-    close = pd.Series(list(np.full(20, 100.0)) + [110.0])
-    volume = pd.Series(list(np.full(20, 1000.0)) + [5000.0])
+    close = pd.Series([*list(np.full(20, 100.0)), 110.0])
+    volume = pd.Series([*list(np.full(20, 1000.0)), 5000.0])
     result = price.fresh_money_inflow(close, volume, window=5)
     assert result.dropna().iloc[-1] > 0
 
 
-def test_institutional_money_inflow_bounded_between_minus_one_and_one(close_series: pd.Series) -> None:
+def test_institutional_money_inflow_bounded_between_minus_one_and_one(
+    close_series: pd.Series,
+) -> None:
     high = close_series + 2
     low = close_series - 2
     volume = pd.Series(np.full(len(close_series), 1000.0))

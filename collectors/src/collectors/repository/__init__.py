@@ -8,7 +8,7 @@ toplama işleminin birden fazla kez çalıştırılması veri tekrarına yol aç
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import select
@@ -62,7 +62,7 @@ class PriceHistoryRepository:
 
         symbol_to_id: dict[str, uuid.UUID] = {}
         rows: list[dict[str, Any]] = []
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
 
         for bar in bars:
             symbol = bar["symbol"]
@@ -123,7 +123,7 @@ class RawTextItemRepository:
         if not items:
             return 0
 
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         for item in items:
             instrument_id = await self.resolve_optional_instrument_id(item.get("symbol"))
             self._session.add(

@@ -59,7 +59,9 @@ class RankingEngine:
     ) -> list[RankedInstrument]:
         """Genel amaçlı sıralama: herhangi bir skor alanına/fonksiyonuna göre sıralar."""
         filtered = {
-            symbol: score for symbol, score in scores.items() if filter_fn is None or filter_fn(score)
+            symbol: score
+            for symbol, score in scores.items()
+            if filter_fn is None or filter_fn(score)
         }
         ordered_symbols = sorted(filtered, key=lambda s: key_fn(filtered[s]), reverse=descending)
 

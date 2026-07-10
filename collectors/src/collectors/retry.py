@@ -113,7 +113,7 @@ class AsyncRateLimiter:
         """Eşzamanlılık iznini serbest bırakır."""
         self._semaphore.release()
 
-    async def __aenter__(self) -> "AsyncRateLimiter":
+    async def __aenter__(self) -> AsyncRateLimiter:
         await self.acquire()
         return self
 

@@ -65,14 +65,21 @@ class PatternResult:
     @property
     def description(self) -> str:
         conditions_str = " ve ".join(str(c) for c in self.conditions)
-        return f"{conditions_str} → {self.target_column} (n={self.sample_size}, precision={self.precision:.2%})"
+        return (
+            f"{conditions_str} → {self.target_column} "
+            f"(n={self.sample_size}, precision={self.precision:.2%})"
+        )
 
     def is_statistically_significant(self, alpha: float = 0.05) -> bool:
         return self.p_value < alpha
 
 
 def discretize_features(
-    df: pd.DataFrame, feature_columns: list[str], *, bins: int = 5, labels: tuple[str, ...] = DEFAULT_BIN_LABELS
+    df: pd.DataFrame,
+    feature_columns: list[str],
+    *,
+    bins: int = 5,
+    labels: tuple[str, ...] = DEFAULT_BIN_LABELS,
 ) -> pd.DataFrame:
     """Sürekli feature'ları eşit-frekans kantillere (quantile bins) ayrıştırır.
 
@@ -110,7 +117,12 @@ class PatternDiscoveryEngine:
         self._alpha = significance_alpha
 
     def _evaluate_condition_mask(
-        self, mask: pd.Series, target: pd.Series, target_column: str, conditions: tuple[FeatureCondition, ...], pattern_type: str
+        self,
+        mask: pd.Series,
+        target: pd.Series,
+        target_column: str,
+        conditions: tuple[FeatureCondition, ...],
+        pattern_type: str,
     ) -> PatternResult | None:
         valid = target.notna()
         mask = mask & valid
@@ -122,7 +134,6 @@ class PatternDiscoveryEngine:
 
         n_target_total = int(target[valid].sum())
         n_pattern_and_target = int(target[mask].sum())
-        n_pattern_not_target = n_pattern - n_pattern_and_target
 
         baseline_rate = n_target_total / n_total if n_total > 0 else 0.0
 
@@ -165,7 +176,9 @@ class PatternDiscoveryEngine:
             for bin_label in binned_features[feature_name].dropna().unique():
                 mask = binned_features[feature_name] == bin_label
                 condition = (FeatureCondition(feature_name, str(bin_label)),)
-                result = self._evaluate_condition_mask(mask, target, target_column, condition, "single")
+                result = self._evaluate_condition_mask(
+                    mask, target, target_column, condition, "single"
+                )
                 if result is not None:
                     results.append(result)
         return results
@@ -180,12 +193,16 @@ class PatternDiscoveryEngine:
         for feature_a, feature_b in combinations(columns, 2):
             for bin_a in binned_features[feature_a].dropna().unique():
                 for bin_b in binned_features[feature_b].dropna().unique():
-                    mask = (binned_features[feature_a] == bin_a) & (binned_features[feature_b] == bin_b)
+                    mask = (binned_features[feature_a] == bin_a) & (
+                        binned_features[feature_b] == bin_b
+                    )
                     condition = (
                         FeatureCondition(feature_a, str(bin_a)),
                         FeatureCondition(feature_b, str(bin_b)),
                     )
-                    result = self._evaluate_condition_mask(mask, target, target_column, condition, "pair")
+                    result = self._evaluate_condition_mask(
+                        mask, target, target_column, condition, "pair"
+                    )
                     if result is not None:
                         results.append(result)
         return results
@@ -249,7 +266,9 @@ class PatternDiscoveryEngine:
                 .fillna(0)
                 .astype(bool)
             )
-            condition = (FeatureCondition(f"{feature_name}_x{sequence_length}_ardışık", str(bin_label)),)
+            condition = (
+                FeatureCondition(f"{feature_name}_x{sequence_length}_ardışık", str(bin_label)),
+            )
             result = self._evaluate_condition_mask(
                 consecutive_mask, target, target_column, condition, "sequential"
             )

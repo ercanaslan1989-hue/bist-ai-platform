@@ -20,11 +20,15 @@ async def test_create_stock_instrument_with_detail(
         session.add(instrument)
         await session.flush()
 
-        session.add(StockDetail(instrument_id=instrument.id, sector_name="Ulaştırma", isin="TRETHYA00019"))
+        session.add(
+            StockDetail(instrument_id=instrument.id, sector_name="Ulaştırma", isin="TRETHYA00019")
+        )
         await session.commit()
 
     async with session_factory() as verify_session:
-        result = await verify_session.execute(select(Instrument).where(Instrument.symbol == "THYAO"))
+        result = await verify_session.execute(
+            select(Instrument).where(Instrument.symbol == "THYAO")
+        )
         fetched = result.scalar_one()
         assert fetched.instrument_type == InstrumentType.STOCK
         assert fetched.is_active is True
@@ -59,13 +63,17 @@ async def test_instrument_symbol_must_be_unique(
     session_factory: async_sessionmaker[AsyncSession],
 ) -> None:
     async with session_factory() as session:
-        session.add(Instrument(symbol="GARAN", name="Garanti BBVA", instrument_type=InstrumentType.STOCK))
+        session.add(
+            Instrument(symbol="GARAN", name="Garanti BBVA", instrument_type=InstrumentType.STOCK)
+        )
         await session.commit()
 
     with pytest.raises(Exception):  # noqa: B017 - IntegrityError alt sınıfı diyalekte göre değişir
         async with session_factory() as session:
             session.add(
-                Instrument(symbol="GARAN", name="Mükerrer Kayıt", instrument_type=InstrumentType.STOCK)
+                Instrument(
+                    symbol="GARAN", name="Mükerrer Kayıt", instrument_type=InstrumentType.STOCK
+                )
             )
             await session.commit()
 

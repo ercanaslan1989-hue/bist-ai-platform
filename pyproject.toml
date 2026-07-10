@@ -14,7 +14,7 @@ extend-exclude = '''
 [tool.ruff]
 line-length = 100
 target-version = "py313"
-extend-exclude = ["migrations/versions"]
+extend-exclude = ["**/migrations/versions"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "RUF"]
@@ -27,6 +27,12 @@ ignore = ["RUF001", "RUF002", "RUF003"]
 [tool.ruff.lint.isort]
 known-first-party = ["bist_shared", "bist_database", "backend", "collectors", "ai_engine"]
 
+[tool.ruff.lint.flake8-bugbear]
+# B008: FastAPI'nin `Depends(...)`/`Query(...)` gibi fonksiyon argümanı
+# varsayılanlarında çağrı yapması KASITLI ve doğru kullanım şeklidir
+# (Dependency Injection deseni); bu yüzden bu çağrılar B008'den muaf tutulur.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Body", "fastapi.Path"]
+
 [tool.mypy]
 python_version = "3.13"
 strict = true
@@ -35,7 +41,7 @@ warn_redundant_casts = true
 show_error_codes = true
 mypy_path = ["shared/src", "database/src", "backend/src", "collectors/src", "ai_engine/src"]
 explicit_package_bases = true
-exclude = ["migrations/versions"]
+exclude = ["**/migrations/versions"]
 
 [[tool.mypy.overrides]]
 module = "alembic.*"

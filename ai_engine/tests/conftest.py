@@ -24,9 +24,7 @@ def make_synthetic_ohlcv(
     low = close - rng.uniform(0.5, 3, n)
     open_ = low + rng.uniform(0, 1, n) * (high - low)
     volume = rng.integers(100_000, 5_000_000, n)
-    return pd.DataFrame(
-        {"open": open_, "high": high, "low": low, "close": close, "volume": volume}
-    )
+    return pd.DataFrame({"open": open_, "high": high, "low": low, "close": close, "volume": volume})
 
 
 @pytest.fixture

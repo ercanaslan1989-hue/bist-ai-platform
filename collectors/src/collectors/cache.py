@@ -38,7 +38,9 @@ def build_cache_key(source_name: str, params: dict[str, Any]) -> str:
 class CollectorCache:
     """Redis üzerinde JSON serileştirilmiş collector yanıtlarını saklar."""
 
-    def __init__(self, redis_client: ISimpleAsyncCache, *, ttl_seconds: int = DEFAULT_TTL_SECONDS) -> None:
+    def __init__(
+        self, redis_client: ISimpleAsyncCache, *, ttl_seconds: int = DEFAULT_TTL_SECONDS
+    ) -> None:
         self._redis = redis_client
         self._ttl_seconds = ttl_seconds
 
@@ -57,7 +59,9 @@ class CollectorCache:
         logger.info("cache_hit", source=source_name, key=key)
         return data
 
-    async def set(self, source_name: str, params: dict[str, Any], records: list[dict[str, Any]]) -> None:
+    async def set(
+        self, source_name: str, params: dict[str, Any], records: list[dict[str, Any]]
+    ) -> None:
         """Kayıtları JSON olarak serileştirip TTL ile cache'e yazar."""
         key = build_cache_key(source_name, params)
         payload = json.dumps(records, default=str)

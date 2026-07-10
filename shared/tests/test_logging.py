@@ -2,7 +2,12 @@ import logging
 
 import structlog
 
-from bist_shared.logging import bind_request_id, clear_request_context, configure_logging, get_logger
+from bist_shared.logging import (
+    bind_request_id,
+    clear_request_context,
+    configure_logging,
+    get_logger,
+)
 
 
 def test_configure_logging_sets_root_handler_and_level() -> None:

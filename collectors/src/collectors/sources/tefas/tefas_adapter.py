@@ -47,7 +47,9 @@ class TefasFundAdapter:
         self._endpoint_path = fund_info_endpoint_path
         self._owns_client = http_client is None
         self._client = http_client or httpx.AsyncClient(timeout=request_timeout_seconds)
-        self._rate_limiter = rate_limiter or AsyncRateLimiter(max_concurrent=2, min_interval_seconds=0.5)
+        self._rate_limiter = rate_limiter or AsyncRateLimiter(
+            max_concurrent=2, min_interval_seconds=0.5
+        )
 
     def get_source_name(self) -> str:
         return "tefas"
@@ -57,7 +59,9 @@ class TefasFundAdapter:
             await self._client.aclose()
 
     @async_retry(max_attempts=3, base_delay_seconds=0.5, retry_on=(httpx.HTTPError,))
-    async def _fetch_raw(self, fund_code: str, start_date: date, end_date: date) -> list[dict[str, object]]:
+    async def _fetch_raw(
+        self, fund_code: str, start_date: date, end_date: date
+    ) -> list[dict[str, object]]:
         url = f"{self._base_url}{self._endpoint_path}"
         form_data = {
             "fontip": "YAT",

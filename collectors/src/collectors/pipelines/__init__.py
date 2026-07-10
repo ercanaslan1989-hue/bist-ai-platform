@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import Any
 
 from bist_shared.logging import get_logger
@@ -57,15 +57,15 @@ class PriceCollectionPipeline:
 
     async def run(self, symbol: str, start_date: date, end_date: date) -> CollectionRunResult:
         """Tek bir sembol için uçtan uca toplama işlemini yürütür."""
-        started_at = datetime.now(timezone.utc)
+        started_at = datetime.now(UTC)
         source_name = self._adapter.get_source_name()
 
         try:
             batch = await self._adapter.fetch(
                 FetchParams(symbol=symbol, start_date=start_date, end_date=end_date)
             )
-        except Exception as exc:  # noqa: BLE001 - run sonucu olarak raporlanır
-            finished_at = datetime.now(timezone.utc)
+        except Exception as exc:  # run sonucu olarak raporlanır
+            finished_at = datetime.now(UTC)
             logger.error("collection_run_failed", source=source_name, symbol=symbol, error=str(exc))
             return CollectionRunResult(
                 source_name=source_name,
@@ -82,7 +82,7 @@ class PriceCollectionPipeline:
         for record in batch.records:
             try:
                 normalized = self._normalize_fn(record)
-            except Exception as exc:  # noqa: BLE001 - tek kayıt hatası tüm run'ı düşürmez
+            except Exception as exc:  # tek kayıt hatası tüm run'ı düşürmez
                 quarantined += 1
                 all_issues.append(
                     ValidationIssue(field="normalize", message=str(exc), severity="error")
@@ -98,7 +98,7 @@ class PriceCollectionPipeline:
 
         written = await self._repository.upsert_price_bars(normalized_bars)
 
-        finished_at = datetime.now(timezone.utc)
+        finished_at = datetime.now(UTC)
         status = "success" if quarantined == 0 else ("partial" if written > 0 else "failed")
 
         logger.info(

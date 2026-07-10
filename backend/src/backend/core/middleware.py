@@ -22,9 +22,7 @@ logger = get_logger(__name__)
 class RequestContextMiddleware(BaseHTTPMiddleware):
     """Her isteğe bir ``request_id`` atar, süresini ölçer ve sonucu loglar."""
 
-    async def dispatch(
-        self, request: Request, call_next: RequestResponseEndpoint
-    ) -> Response:
+    async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         request_id = request.headers.get(HEADER_REQUEST_ID) or uuid.uuid4().hex
         bind_request_id(request_id)
         start = time.perf_counter()
@@ -58,9 +56,7 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     """Tüm yanıtlara temel güvenlik başlıklarını ekler."""
 
-    async def dispatch(
-        self, request: Request, call_next: RequestResponseEndpoint
-    ) -> Response:
+    async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         response = await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"

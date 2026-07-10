@@ -39,7 +39,9 @@ class KapAnnouncementsAdapter:
         self._endpoint_path = announcements_endpoint_path
         self._owns_client = http_client is None
         self._client = http_client or httpx.AsyncClient(timeout=request_timeout_seconds)
-        self._rate_limiter = rate_limiter or AsyncRateLimiter(max_concurrent=2, min_interval_seconds=0.5)
+        self._rate_limiter = rate_limiter or AsyncRateLimiter(
+            max_concurrent=2, min_interval_seconds=0.5
+        )
 
     def get_source_name(self) -> str:
         return "kap"

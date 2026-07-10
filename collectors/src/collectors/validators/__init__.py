@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
+from itertools import pairwise
 from typing import Any
 
 
@@ -33,29 +34,39 @@ def validate_price_bar(bar: dict[str, Any]) -> list[ValidationIssue]:
     for field in ("open", "high", "low", "close"):
         value = bar.get(field)
         if value is None or value <= 0:
-            issues.append(
-                ValidationIssue(field=field, message=f"{field} pozitif olmalıdır (değer: {value}).", severity="error")
-            )
+            message = f"{field} pozitif olmalıdır (değer: {value})."
+            issues.append(ValidationIssue(field=field, message=message, severity="error"))
 
     high, low = bar.get("high"), bar.get("low")
     if high is not None and low is not None and high < low:
-        issues.append(
-            ValidationIssue(field="high", message=f"high ({high}) low'dan ({low}) küçük olamaz.", severity="error")
-        )
+        message = f"high ({high}) low'dan ({low}) küçük olamaz."
+        issues.append(ValidationIssue(field="high", message=message, severity="error"))
 
     open_, close = bar.get("open"), bar.get("close")
     if high is not None and open_ is not None and open_ > high:
-        issues.append(ValidationIssue(field="open", message="open, high'dan büyük olamaz.", severity="error"))
+        issues.append(
+            ValidationIssue(field="open", message="open, high'dan büyük olamaz.", severity="error")
+        )
     if high is not None and close is not None and close > high:
-        issues.append(ValidationIssue(field="close", message="close, high'dan büyük olamaz.", severity="error"))
+        issues.append(
+            ValidationIssue(
+                field="close", message="close, high'dan büyük olamaz.", severity="error"
+            )
+        )
     if low is not None and open_ is not None and open_ < low:
-        issues.append(ValidationIssue(field="open", message="open, low'dan küçük olamaz.", severity="error"))
+        issues.append(
+            ValidationIssue(field="open", message="open, low'dan küçük olamaz.", severity="error")
+        )
     if low is not None and close is not None and close < low:
-        issues.append(ValidationIssue(field="close", message="close, low'dan küçük olamaz.", severity="error"))
+        issues.append(
+            ValidationIssue(field="close", message="close, low'dan küçük olamaz.", severity="error")
+        )
 
     volume = bar.get("volume")
     if volume is not None and volume < 0:
-        issues.append(ValidationIssue(field="volume", message="volume negatif olamaz.", severity="error"))
+        issues.append(
+            ValidationIssue(field="volume", message="volume negatif olamaz.", severity="error")
+        )
 
     return issues
 
@@ -71,15 +82,15 @@ def validate_date_continuity(
     """
     issues: list[ValidationIssue] = []
     sorted_dates = sorted(trade_dates)
-    for previous, current in zip(sorted_dates, sorted_dates[1:], strict=False):
+    for previous, current in pairwise(sorted_dates):
         gap = (current - previous).days
         if gap > max_gap_days:
+            message = (
+                f"{previous.isoformat()} ile {current.isoformat()} arasında "
+                f"{gap} günlük boşluk var."
+            )
             issues.append(
-                ValidationIssue(
-                    field="trade_date",
-                    message=f"{previous.isoformat()} ile {current.isoformat()} arasında {gap} günlük boşluk var.",
-                    severity="warning",
-                )
+                ValidationIssue(field="trade_date", message=message, severity="warning")
             )
     return issues
 

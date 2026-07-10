@@ -3,7 +3,11 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-from ai_engine.features.registry import FEATURE_COLUMNS, REQUIRED_OHLCV_COLUMNS, compute_price_features
+from ai_engine.features.registry import (
+    FEATURE_COLUMNS,
+    REQUIRED_OHLCV_COLUMNS,
+    compute_price_features,
+)
 
 
 def test_compute_price_features_returns_all_expected_columns(synthetic_ohlcv: pd.DataFrame) -> None:

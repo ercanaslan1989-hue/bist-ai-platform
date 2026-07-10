@@ -51,7 +51,9 @@ async def collect_daily_prices(
     pipeline = PriceCollectionPipeline(active_adapter, normalize_is_yatirim_price_bar, repository)
 
     symbols = await _get_active_stock_symbols(session)
-    logger.info("collect_daily_prices_started", symbol_count=len(symbols), as_of=target_date.isoformat())
+    logger.info(
+        "collect_daily_prices_started", symbol_count=len(symbols), as_of=target_date.isoformat()
+    )
 
     results: list[CollectionRunResult] = []
     try:

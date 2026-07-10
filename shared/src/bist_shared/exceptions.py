@@ -40,7 +40,9 @@ class AppError(Exception):
         }
 
     def __repr__(self) -> str:  # pragma: no cover - basit temsil
-        return f"{self.__class__.__name__}(error_code={self.error_code!r}, message={self.message!r})"
+        return (
+            f"{self.__class__.__name__}(error_code={self.error_code!r}, message={self.message!r})"
+        )
 
 
 class ValidationAppError(AppError):
@@ -73,7 +75,9 @@ class ForbiddenError(AppError):
     error_code = "FORBIDDEN"
     status_code = 403
 
-    def __init__(self, message: str = "Bu işlem için yetkiniz yok.", detail: Any | None = None) -> None:
+    def __init__(
+        self, message: str = "Bu işlem için yetkiniz yok.", detail: Any | None = None
+    ) -> None:
         super().__init__(message, detail)
 
 

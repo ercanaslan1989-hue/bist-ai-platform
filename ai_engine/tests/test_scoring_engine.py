@@ -9,7 +9,9 @@ from ai_engine.patterns.discovery import FeatureCondition, PatternResult
 from ai_engine.scoring.engine import AIScoringEngine, ScoreResult
 
 
-def _make_pattern(precision: float, lift: float, p_value: float = 0.01, sample_size: int = 200) -> PatternResult:
+def _make_pattern(
+    precision: float, lift: float, p_value: float = 0.01, sample_size: int = 200
+) -> PatternResult:
     return PatternResult(
         conditions=(FeatureCondition("rsi_14", "düşük"),),
         pattern_type="single",
@@ -114,7 +116,12 @@ def test_compute_ai_score_bounded() -> None:
 
 def test_compute_ai_score_reduced_by_high_risk() -> None:
     engine = AIScoringEngine()
-    components = {"trend_score": 80, "volume_score": 70, "pattern_score": 60, "fresh_money_score": 50}
+    components = {
+        "trend_score": 80,
+        "volume_score": 70,
+        "pattern_score": 60,
+        "fresh_money_score": 50,
+    }
     low_risk_score = engine.compute_ai_score(components, risk_score=0)
     high_risk_score = engine.compute_ai_score(components, risk_score=100)
     assert high_risk_score < low_risk_score
