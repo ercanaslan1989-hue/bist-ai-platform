@@ -18,6 +18,21 @@ yalnızca geçmiş veriye dayalı istatistiksel olasılıklar ve örüntüler ü
 - `ranking/engine.py` — `RankingEngine`: çoklu enstrümanı skora göre sıralar.
 - `radar/opportunity_radar.py` — `OpportunityRadar`: çoklu kritere göre dikkat çekici durumları tarar.
 - `pipeline/daily_ranking.py` — `DailyRankingPipeline`: feature→score→rank→radar→açıklama uçtan uca akışı.
+- `accuracy/` — **Faz 4: Prediction Accuracy Optimization.** Mevcut Pattern Discovery,
+  AI Scoring Engine, Walk-Forward Validation ve Explainability'nin ÜRETTİĞİ tahminlerin
+  ne kadar doğru çıktığını ölçen, salt-okunur bir analiz katmanı:
+  - `error_analyzer.py` — `ErrorAnalyzer`: başarısız tahminleri kategorize eder.
+  - `confidence_calibrator.py` — `ConfidenceCalibrator`: güven skorlarının gerçek
+    doğrulukla uyumunu ölçer (ECE, Brier score, Wilson-ayarlı güven).
+  - `weight_optimizer.py` — `WeightOptimizer`: `AIScoringEngine` ağırlıklarını geçmiş
+    sonuçlara göre değerlendirir (yalnızca raporlar, otomatik uygulamaz).
+  - `drift_detector.py` — `DriftDetector`: performans/feature dağılımı driftini tespit eder.
+  - `signal_analyzer.py` — `SignalAnalyzer`: hangi göstergelerin gerçekten katkı
+    sağladığını / sürekli yanıltıcı olduğunu bulur.
+  - `strategy_comparison.py` — `StrategyComparisonEngine`: farklı ağırlık
+    stratejilerini karşılaştırır (Champion-Challenger yerine — bkz. modül docstring'i).
+  - `engine.py` — `AccuracyEngine`: tüm bileşenleri birleştiren orkestratör.
+  - `daily_evaluation.py` — günlük sürekli değerlendirme job giriş noktası.
 
 ## Test
 

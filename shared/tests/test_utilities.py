@@ -1,4 +1,4 @@
-from datetime import UTC
+from datetime import timezone
 
 import pytest
 
@@ -7,7 +7,7 @@ from bist_shared.utilities import compute_pagination, generate_request_id, mask_
 
 def test_utcnow_is_timezone_aware() -> None:
     now = utcnow()
-    assert now.tzinfo == UTC
+    assert now.tzinfo == timezone.utc
 
 
 def test_generate_request_id_is_unique_and_hex() -> None:

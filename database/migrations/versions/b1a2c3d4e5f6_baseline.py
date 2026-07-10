@@ -15,13 +15,13 @@ migration geçmişi baştan itibaren tutarlı kalır.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from typing import Sequence, Union
 
 # revision identifiers, used by Alembic.
 revision: str = "b1a2c3d4e5f6"
-down_revision: str | None = None
-branch_labels: Sequence[str] | None = None
-depends_on: Sequence[str] | None = None
+down_revision: Union[str, None] = None
+branch_labels: Union[Sequence[str], None] = None
+depends_on: Union[Sequence[str], None] = None
 
 
 def upgrade() -> None:

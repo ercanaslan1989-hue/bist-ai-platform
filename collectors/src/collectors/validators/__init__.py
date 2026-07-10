@@ -89,7 +89,9 @@ def validate_date_continuity(
                 f"{previous.isoformat()} ile {current.isoformat()} arasında "
                 f"{gap} günlük boşluk var."
             )
-            issues.append(ValidationIssue(field="trade_date", message=message, severity="warning"))
+            issues.append(
+                ValidationIssue(field="trade_date", message=message, severity="warning")
+            )
     return issues
 
 

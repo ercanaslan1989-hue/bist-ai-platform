@@ -30,7 +30,7 @@ async def liveness() -> dict[str, str]:
 @router.get("/health/ready", summary="Readiness kontrolü (DB + Redis)")
 async def readiness(
     engine: AsyncEngine = Depends(get_db_engine),
-    redis_client: Redis = Depends(get_redis_client),
+    redis_client: Redis = Depends(get_redis_client),  # type: ignore[type-arg]
 ) -> JSONResponse:
     """PostgreSQL ve Redis'e gerçekten bağlanılabildiğini doğrular.
 

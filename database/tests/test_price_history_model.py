@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, date, datetime
+from datetime import date, datetime, timezone
 
 import pytest
 from sqlalchemy import select
@@ -12,9 +12,7 @@ from bist_database.models.price_history import PriceHistory, RawTextItem, TextSo
 
 
 async def _create_instrument(session: AsyncSession, symbol: str = "THYAO") -> uuid.UUID:
-    instrument = Instrument(
-        symbol=symbol, name="Test Enstrüman", instrument_type=InstrumentType.STOCK
-    )
+    instrument = Instrument(symbol=symbol, name="Test Enstrüman", instrument_type=InstrumentType.STOCK)
     session.add(instrument)
     await session.flush()
     return instrument.id
@@ -36,7 +34,7 @@ async def test_create_price_history_record(
                 close=102.0,
                 volume=1_000_000,
                 source="is_yatirim",
-                created_at=datetime.now(UTC),
+                created_at=datetime.now(timezone.utc),
             )
         )
         await session.commit()
@@ -64,7 +62,7 @@ async def test_price_history_unique_constraint_prevents_duplicate(
                 close=102.0,
                 volume=1000,
                 source="is_yatirim",
-                created_at=datetime.now(UTC),
+                created_at=datetime.now(timezone.utc),
             )
         )
         await session.commit()
@@ -81,7 +79,7 @@ async def test_price_history_unique_constraint_prevents_duplicate(
                     close=999.0,
                     volume=1,
                     source="is_yatirim",
-                    created_at=datetime.now(UTC),
+                    created_at=datetime.now(timezone.utc),
                 )
             )
             await session.commit()
@@ -98,10 +96,10 @@ async def test_raw_text_item_allows_null_instrument_id(
                 instrument_id=None,
                 source_type=TextSourceType.NEWS,
                 source_name="Anadolu Ajansı",
-                published_at=datetime.now(UTC),
+                published_at=datetime.now(timezone.utc),
                 raw_content="Genel piyasa haberi.",
                 language="tr",
-                created_at=datetime.now(UTC),
+                created_at=datetime.now(timezone.utc),
             )
         )
         await session.commit()
@@ -125,10 +123,10 @@ async def test_raw_text_item_with_instrument_id(
                 instrument_id=instrument_id,
                 source_type=TextSourceType.KAP,
                 source_name="KAP",
-                published_at=datetime.now(UTC),
+                published_at=datetime.now(timezone.utc),
                 raw_content="Şirkete özel bildirim.",
                 language="tr",
-                created_at=datetime.now(UTC),
+                created_at=datetime.now(timezone.utc),
             )
         )
         await session.commit()

@@ -12,14 +12,15 @@ testidir (bkz. Belge 10, madde 9 — kök ``tests/integration``).
 from __future__ import annotations
 
 import sys
-from datetime import UTC, date, datetime, timedelta
+from collections.abc import AsyncIterator
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pytest
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
 
 # Monorepo paketleri editable kurulu değilse de doğrudan çalışabilmesi için
@@ -39,7 +40,7 @@ from collectors.validators import has_blocking_errors, validate_price_bar  # noq
 
 
 @pytest.fixture
-async def sqlite_session_factory():
+async def sqlite_session_factory() -> AsyncIterator[async_sessionmaker[AsyncSession]]:
     engine = create_async_engine(
         "sqlite+aiosqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
     )
@@ -81,7 +82,9 @@ def _generate_raw_is_yatirim_bars(symbol: str, n: int, seed: int) -> list[RawDat
 
 
 @pytest.mark.asyncio
-async def test_end_to_end_collect_store_analyze(sqlite_session_factory) -> None:
+async def test_end_to_end_collect_store_analyze(
+    sqlite_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
     """Ham veri → normalize → validate → DB upsert → DB'den okuma → feature/score/explain."""
     from ai_engine.explainability.explainer import generate_explanation
     from ai_engine.features.registry import compute_price_features
@@ -91,11 +94,7 @@ async def test_end_to_end_collect_store_analyze(sqlite_session_factory) -> None:
 
     # 1) Enstrümanı önceden kaydet (referans bütünlüğü — bkz. Belge 08).
     async with sqlite_session_factory() as session:
-        session.add(
-            Instrument(
-                symbol=symbol, name="Türk Hava Yolları", instrument_type=InstrumentType.STOCK
-            )
-        )
+        session.add(Instrument(symbol=symbol, name="Türk Hava Yolları", instrument_type=InstrumentType.STOCK))
         await session.commit()
 
     # 2) Ham veriyi üret, normalize et, doğrula (collectors pipeline'ının
@@ -121,7 +120,7 @@ async def test_end_to_end_collect_store_analyze(sqlite_session_factory) -> None:
         instrument_id = (
             await session.execute(select(Instrument.id).where(Instrument.symbol == symbol))
         ).scalar_one()
-        now = datetime.now(UTC)
+        now = datetime.now(timezone.utc)
         for bar in normalized_bars:
             session.add(
                 PriceHistory(
@@ -171,6 +170,4 @@ async def test_end_to_end_collect_store_analyze(sqlite_session_factory) -> None:
     assert symbol in explanation
     assert "yatırım tavsiyesi değildir" in explanation
 
-    print(
-        f"\n[Entegrasyon Testi] {symbol}: AI Skoru={score.ai_score}, Güven={score.confidence_score}"
-    )
+    print(f"\n[Entegrasyon Testi] {symbol}: AI Skoru={score.ai_score}, Güven={score.confidence_score}")

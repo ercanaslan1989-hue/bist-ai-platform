@@ -15,9 +15,7 @@ async def test_fetch_returns_fund_data_on_success() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json={"data": [{"TARIH": "01.07.2026", "FIYAT": "0,145713"}]})
 
-    adapter = TefasFundAdapter(
-        http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler))
-    )
+    adapter = TefasFundAdapter(http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)))
 
     batch = await adapter.fetch(
         FetchParams(symbol="AFA", start_date=date(2026, 7, 1), end_date=date(2026, 7, 1))
@@ -33,9 +31,7 @@ async def test_fetch_raises_service_unavailable_on_error() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(502)
 
-    adapter = TefasFundAdapter(
-        http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler))
-    )
+    adapter = TefasFundAdapter(http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)))
 
     with pytest.raises(ServiceUnavailableError):
         await adapter.fetch(

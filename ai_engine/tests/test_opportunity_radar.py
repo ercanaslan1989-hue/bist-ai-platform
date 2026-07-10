@@ -29,9 +29,7 @@ def test_scan_returns_only_instruments_meeting_all_criteria() -> None:
         "CCC": _score(80, 20, 30),  # confidence düşük
         "DDD": _score(80, 70, 90),  # risk yüksek
     }
-    radar = OpportunityRadar(
-        RadarCriteria(min_ai_score=65, min_confidence_score=50, max_risk_score=70)
-    )
+    radar = OpportunityRadar(RadarCriteria(min_ai_score=65, min_confidence_score=50, max_risk_score=70))
 
     hits = radar.scan(scores)
 
@@ -44,9 +42,7 @@ def test_scan_sorts_hits_by_ai_score_descending() -> None:
         "BBB": _score(90, 70, 30),
         "CCC": _score(80, 70, 30),
     }
-    radar = OpportunityRadar(
-        RadarCriteria(min_ai_score=0, min_confidence_score=0, max_risk_score=100)
-    )
+    radar = OpportunityRadar(RadarCriteria(min_ai_score=0, min_confidence_score=0, max_risk_score=100))
 
     hits = radar.scan(scores)
 
@@ -55,9 +51,7 @@ def test_scan_sorts_hits_by_ai_score_descending() -> None:
 
 def test_scan_reports_matched_criteria_labels() -> None:
     scores = {"AAA": _score(80, 70, 30)}
-    radar = OpportunityRadar(
-        RadarCriteria(min_ai_score=65, min_confidence_score=50, max_risk_score=70)
-    )
+    radar = OpportunityRadar(RadarCriteria(min_ai_score=65, min_confidence_score=50, max_risk_score=70))
 
     hits = radar.scan(scores)
 

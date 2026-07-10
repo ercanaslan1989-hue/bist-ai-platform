@@ -13,11 +13,7 @@ from bist_shared.exceptions import (
 
 def test_app_error_to_dict() -> None:
     err = AppError("bir hata", detail={"x": 1})
-    assert err.to_dict() == {
-        "error_code": "INTERNAL_ERROR",
-        "message": "bir hata",
-        "detail": {"x": 1},
-    }
+    assert err.to_dict() == {"error_code": "INTERNAL_ERROR", "message": "bir hata", "detail": {"x": 1}}
 
 
 def test_app_error_str_is_message() -> None:

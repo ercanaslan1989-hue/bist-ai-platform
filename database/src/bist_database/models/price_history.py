@@ -71,18 +71,14 @@ class RawTextItem(Base):
         Enum(TextSourceType, name="text_source_type"), nullable=False, index=True
     )
     source_name: Mapped[str] = mapped_column(String(100), nullable=False)
-    published_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, index=True
-    )
+    published_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
     raw_content: Mapped[str] = mapped_column(Text, nullable=False)
     language: Mapped[str] = mapped_column(String(10), default="tr", nullable=False)
     processed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
     def __repr__(self) -> str:  # pragma: no cover
-        return (
-            f"RawTextItem(source_type={self.source_type.value}, source_name={self.source_name!r})"
-        )
+        return f"RawTextItem(source_type={self.source_type.value}, source_name={self.source_name!r})"
 
 
 __all__ = ["PriceHistory", "TextSourceType", "RawTextItem"]

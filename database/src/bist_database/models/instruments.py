@@ -39,10 +39,10 @@ class Instrument(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     listed_at: Mapped[date | None] = mapped_column(Date, nullable=True)
 
-    stock_detail: Mapped[StockDetail | None] = relationship(
+    stock_detail: Mapped["StockDetail | None"] = relationship(
         back_populates="instrument", uselist=False, cascade="all, delete-orphan"
     )
-    fund_detail: Mapped[FundDetail | None] = relationship(
+    fund_detail: Mapped["FundDetail | None"] = relationship(
         back_populates="instrument", uselist=False, cascade="all, delete-orphan"
     )
 

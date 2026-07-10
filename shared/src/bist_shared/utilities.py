@@ -7,7 +7,7 @@ pakete bağımlı değildir (stdlib dışında).
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 
 def utcnow() -> datetime:
@@ -16,7 +16,7 @@ def utcnow() -> datetime:
     Veritabanına yazılan veya loglara düşen tüm zaman damgaları bu fonksiyon
     üzerinden üretilmelidir; ``datetime.now()`` (naive) doğrudan kullanılmaz.
     """
-    return datetime.now(UTC)
+    return datetime.now(timezone.utc)
 
 
 def generate_request_id() -> str:

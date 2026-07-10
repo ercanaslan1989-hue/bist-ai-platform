@@ -82,13 +82,8 @@ def test_generate_bullets_includes_volume_bullet_for_volume_surge() -> None:
     from ai_engine.scoring.engine import ScoreResult
 
     score = ScoreResult(
-        ai_score=60,
-        confidence_score=50,
-        risk_score=30,
-        fresh_money_score=50,
-        trend_score=60,
-        volume_score=70,
-        pattern_score=50,
+        ai_score=60, confidence_score=50, risk_score=30, fresh_money_score=50,
+        trend_score=60, volume_score=70, pattern_score=50,
     )
     bullets = generate_bullets(features, score, [])
     assert any(b.category == "volume" for b in bullets)
@@ -110,13 +105,8 @@ def test_generate_explanation_handles_no_signals_gracefully() -> None:
     from ai_engine.scoring.engine import ScoreResult
 
     score = ScoreResult(
-        ai_score=50,
-        confidence_score=0,
-        risk_score=20,
-        fresh_money_score=50,
-        trend_score=50,
-        volume_score=50,
-        pattern_score=50,
+        ai_score=50, confidence_score=0, risk_score=20, fresh_money_score=50,
+        trend_score=50, volume_score=50, pattern_score=50,
     )
     explanation = generate_explanation("TEST", features, score, [])
     assert "TEST" in explanation

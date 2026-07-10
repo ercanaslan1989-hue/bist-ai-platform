@@ -40,17 +40,13 @@ def test_f1_score_zero_when_both_zero() -> None:
 
 
 def test_lift_greater_than_one_when_pattern_increases_target_rate() -> None:
-    result = lift(
-        count_pattern_and_target=71, count_pattern=100, count_target=500, total_count=1000
-    )
+    result = lift(count_pattern_and_target=71, count_pattern=100, count_target=500, total_count=1000)
     assert result == pytest.approx(0.71 / 0.5)
 
 
 def test_lift_equals_one_when_independent() -> None:
     # pattern oranı == baz oran -> lift == 1
-    result = lift(
-        count_pattern_and_target=50, count_pattern=100, count_target=500, total_count=1000
-    )
+    result = lift(count_pattern_and_target=50, count_pattern=100, count_target=500, total_count=1000)
     assert result == pytest.approx(1.0)
 
 
