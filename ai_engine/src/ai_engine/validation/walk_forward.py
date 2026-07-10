@@ -13,6 +13,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field
 
 import numpy as np
+import numpy.typing as npt
 import pandas as pd
 
 
@@ -25,8 +26,8 @@ class FoldIndices:
     """Tek bir walk-forward fold'unun train/test indeksleri."""
 
     fold_number: int
-    train_indices: np.ndarray
-    test_indices: np.ndarray
+    train_indices: npt.NDArray[np.float64]
+    test_indices: npt.NDArray[np.float64]
 
 
 def assert_chronological_order(dates: pd.Series) -> None:
@@ -42,14 +43,14 @@ def assert_chronological_order(dates: pd.Series) -> None:
         )
 
 
-def assert_no_index_overlap(train_indices: np.ndarray, test_indices: np.ndarray) -> None:
+def assert_no_index_overlap(train_indices: npt.NDArray[np.float64], test_indices: npt.NDArray[np.float64]) -> None:
     """Train ve test indekslerinin kesişmediğini doğrular (temel data leakage kontrolü)."""
     overlap = set(train_indices) & set(test_indices)
     if overlap:
         raise LookAheadBiasError(f"Train ve test indeksleri kesişiyor: {sorted(overlap)[:10]}...")
 
 
-def assert_train_precedes_test(train_indices: np.ndarray, test_indices: np.ndarray) -> None:
+def assert_train_precedes_test(train_indices: npt.NDArray[np.float64], test_indices: npt.NDArray[np.float64]) -> None:
     """Tüm train indekslerinin, tüm test indekslerinden **önce** geldiğini doğrular.
 
     Bu, walk-forward validation'ın temel garantisidir: model, yalnızca
@@ -82,9 +83,7 @@ def rolling_window_split(
     while start + train_size + test_size <= n_samples:
         train_indices = np.arange(start, start + train_size)
         test_indices = np.arange(start + train_size, start + train_size + test_size)
-        yield FoldIndices(
-            fold_number=fold_number, train_indices=train_indices, test_indices=test_indices
-        )
+        yield FoldIndices(fold_number=fold_number, train_indices=train_indices, test_indices=test_indices)
         fold_number += 1
         start += step
 
@@ -106,9 +105,7 @@ def expanding_window_split(
     while train_end + test_size <= n_samples:
         train_indices = np.arange(0, train_end)
         test_indices = np.arange(train_end, train_end + test_size)
-        yield FoldIndices(
-            fold_number=fold_number, train_indices=train_indices, test_indices=test_indices
-        )
+        yield FoldIndices(fold_number=fold_number, train_indices=train_indices, test_indices=test_indices)
         fold_number += 1
         train_end += step
 

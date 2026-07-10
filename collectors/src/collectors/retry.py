@@ -54,7 +54,7 @@ def async_retry(
             for attempt in range(1, max_attempts + 1):
                 try:
                     return await func(*args, **kwargs)
-                except retry_on as exc:  # type: ignore[misc]
+                except retry_on as exc:
                     last_error = exc
                     if attempt == max_attempts:
                         break
@@ -113,7 +113,7 @@ class AsyncRateLimiter:
         """Eşzamanlılık iznini serbest bırakır."""
         self._semaphore.release()
 
-    async def __aenter__(self) -> AsyncRateLimiter:
+    async def __aenter__(self) -> "AsyncRateLimiter":
         await self.acquire()
         return self
 

@@ -9,14 +9,24 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
-from typing import Any
+from typing import Any, Protocol
 
 from bist_shared.logging import get_logger
 from collectors.interfaces import FetchParams, IDataSourceAdapter, RawDataRecord
-from collectors.repository import PriceHistoryRepository
 from collectors.validators import ValidationIssue, has_blocking_errors, validate_price_bar
 
 logger = get_logger(__name__)
+
+
+class IPriceRepository(Protocol):
+    """``PriceCollectionPipeline``'ın ihtiyaç duyduğu minimal repository sözleşmesi.
+
+    Somut ``PriceHistoryRepository`` sınıfı yerine bu arayüze bağımlı
+    olunması, Dependency Inversion prensibini uygular ve testlerde sahte
+    (fake) repository nesneleriyle çalışmayı mümkün kılar.
+    """
+
+    async def upsert_price_bars(self, bars: list[dict[str, Any]]) -> int: ...
 
 
 @dataclass(slots=True)
@@ -49,7 +59,7 @@ class PriceCollectionPipeline:
         self,
         adapter: IDataSourceAdapter,
         normalize_fn: Callable[[RawDataRecord], dict[str, Any]],
-        repository: PriceHistoryRepository,
+        repository: IPriceRepository,
     ) -> None:
         self._adapter = adapter
         self._normalize_fn = normalize_fn
@@ -123,4 +133,4 @@ class PriceCollectionPipeline:
         )
 
 
-__all__ = ["CollectionRunResult", "PriceCollectionPipeline"]
+__all__ = ["CollectionRunResult", "IPriceRepository", "PriceCollectionPipeline"]

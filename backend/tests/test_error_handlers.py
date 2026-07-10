@@ -32,7 +32,7 @@ def app_with_error_routes(app: FastAPI) -> FastAPI:
 
 @pytest.mark.asyncio
 async def test_app_error_returns_standard_body(app_with_error_routes: FastAPI) -> None:
-    transport = ASGITransport(app=app_with_error_routes, raise_app_exceptions=False)
+    transport = ASGITransport(app=app_with_error_routes, raise_app_exceptions=False)  # type: ignore[arg-type]
     async with AsyncClient(transport=transport, base_url="http://testserver") as ac:
         response = await ac.get("/_test/not-found")
 
@@ -45,7 +45,7 @@ async def test_app_error_returns_standard_body(app_with_error_routes: FastAPI) -
 
 @pytest.mark.asyncio
 async def test_forbidden_error_returns_403(app_with_error_routes: FastAPI) -> None:
-    transport = ASGITransport(app=app_with_error_routes, raise_app_exceptions=False)
+    transport = ASGITransport(app=app_with_error_routes, raise_app_exceptions=False)  # type: ignore[arg-type]
     async with AsyncClient(transport=transport, base_url="http://testserver") as ac:
         response = await ac.get("/_test/forbidden")
 
@@ -57,7 +57,7 @@ async def test_forbidden_error_returns_403(app_with_error_routes: FastAPI) -> No
 async def test_unexpected_exception_returns_generic_500_body(
     app_with_error_routes: FastAPI,
 ) -> None:
-    transport = ASGITransport(app=app_with_error_routes, raise_app_exceptions=False)
+    transport = ASGITransport(app=app_with_error_routes, raise_app_exceptions=False)  # type: ignore[arg-type]
     async with AsyncClient(transport=transport, base_url="http://testserver") as ac:
         response = await ac.get("/_test/unexpected")
 

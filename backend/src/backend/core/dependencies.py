@@ -16,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from bist_database.engine import dispose_engine, get_engine
 from bist_shared.config import Settings, get_settings
 
-_redis_client: Redis | None = None
+_redis_client: Redis[bytes] | None = None
 
 
 def get_db_engine() -> AsyncEngine:
@@ -29,7 +29,7 @@ async def dispose_db_engine() -> None:
     await dispose_engine()
 
 
-def get_redis_client() -> Redis:
+def get_redis_client() -> Redis[bytes]:
     """Süreç genelinde paylaşılan (singleton) async Redis istemcisini döner."""
     global _redis_client
     if _redis_client is None:

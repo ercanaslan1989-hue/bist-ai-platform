@@ -16,7 +16,7 @@ import httpx
 from bist_shared.exceptions import ServiceUnavailableError
 from bist_shared.logging import get_logger
 from collectors.interfaces import FetchParams, RawDataBatch, RawDataRecord
-from collectors.retry import AsyncRateLimiter, async_retry
+from collectors.retry import AsyncRateLimiter, MaxRetriesExceededError, async_retry
 
 logger = get_logger(__name__)
 
@@ -88,7 +88,7 @@ class TefasFundAdapter:
 
         try:
             rows = await self._fetch_raw(params.symbol, params.start_date, params.end_date)
-        except httpx.HTTPError as exc:
+        except (httpx.HTTPError, MaxRetriesExceededError) as exc:
             logger.error("tefas_fetch_failed", symbol=params.symbol, error=str(exc))
             raise ServiceUnavailableError(
                 message="TEFAS veri servisine ulaşılamadı.",

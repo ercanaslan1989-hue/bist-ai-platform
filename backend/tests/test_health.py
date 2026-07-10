@@ -38,7 +38,7 @@ async def test_readiness_returns_200_when_all_healthy(
     app.dependency_overrides[get_db_engine] = lambda: healthy_engine
     app.dependency_overrides[get_redis_client] = lambda: healthy_redis
 
-    transport = ASGITransport(app=app, raise_app_exceptions=False)
+    transport = ASGITransport(app=app, raise_app_exceptions=False)  # type: ignore[arg-type]
     async with AsyncClient(transport=transport, base_url="http://testserver") as ac:
         response = await ac.get("/health/ready")
 
@@ -55,7 +55,7 @@ async def test_readiness_returns_503_when_database_down(
     app.dependency_overrides[get_db_engine] = lambda: failing_engine
     app.dependency_overrides[get_redis_client] = lambda: healthy_redis
 
-    transport = ASGITransport(app=app, raise_app_exceptions=False)
+    transport = ASGITransport(app=app, raise_app_exceptions=False)  # type: ignore[arg-type]
     async with AsyncClient(transport=transport, base_url="http://testserver") as ac:
         response = await ac.get("/health/ready")
 
@@ -73,7 +73,7 @@ async def test_readiness_returns_503_when_redis_down(
     app.dependency_overrides[get_db_engine] = lambda: healthy_engine
     app.dependency_overrides[get_redis_client] = lambda: failing_redis
 
-    transport = ASGITransport(app=app, raise_app_exceptions=False)
+    transport = ASGITransport(app=app, raise_app_exceptions=False)  # type: ignore[arg-type]
     async with AsyncClient(transport=transport, base_url="http://testserver") as ac:
         response = await ac.get("/health/ready")
 
@@ -90,7 +90,7 @@ async def test_readiness_returns_503_when_both_down(
     app.dependency_overrides[get_db_engine] = lambda: failing_engine
     app.dependency_overrides[get_redis_client] = lambda: failing_redis
 
-    transport = ASGITransport(app=app, raise_app_exceptions=False)
+    transport = ASGITransport(app=app, raise_app_exceptions=False)  # type: ignore[arg-type]
     async with AsyncClient(transport=transport, base_url="http://testserver") as ac:
         response = await ac.get("/health/ready")
 

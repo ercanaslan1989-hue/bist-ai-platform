@@ -66,9 +66,7 @@ def normalize_kap_announcement(record: RawDataRecord) -> dict[str, Any]:
     try:
         published_raw = payload.get("publishDate") or payload.get("date")
         published_at = (
-            datetime.fromisoformat(str(published_raw))
-            if published_raw
-            else datetime.now(UTC)
+            datetime.fromisoformat(str(published_raw)) if published_raw else datetime.now(UTC)
         )
         if published_at.tzinfo is None:
             published_at = published_at.replace(tzinfo=UTC)

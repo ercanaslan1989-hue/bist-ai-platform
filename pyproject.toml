@@ -41,7 +41,8 @@ warn_redundant_casts = true
 show_error_codes = true
 mypy_path = ["shared/src", "database/src", "backend/src", "collectors/src", "ai_engine/src"]
 explicit_package_bases = true
-exclude = ["**/migrations/versions"]
+exclude = ["migrations/versions"]
+plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
 module = "alembic.*"
@@ -53,6 +54,14 @@ ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
 module = "scipy.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "pandas.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "fastapi_standalone_docs"
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

@@ -28,7 +28,9 @@ async def _handle_app_error(request: Request, exc: AppError) -> JSONResponse:
     return JSONResponse(status_code=exc.status_code, content=exc.to_dict())
 
 
-async def _handle_validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
+async def _handle_validation_error(
+    request: Request, exc: RequestValidationError
+) -> JSONResponse:
     validation_error = ValidationAppError(detail=exc.errors())
     logger.warning(
         "request_validation_failed",
@@ -57,9 +59,16 @@ async def _handle_unexpected_error(request: Request, exc: Exception) -> JSONResp
 
 
 def register_exception_handlers(app: FastAPI) -> None:
-    """Tüm hata yakalayıcıları FastAPI uygulamasına kaydeder."""
-    app.add_exception_handler(AppError, _handle_app_error)
-    app.add_exception_handler(RequestValidationError, _handle_validation_error)
+    """Tüm hata yakalayıcıları FastAPI uygulamasına kaydeder.
+
+    Not: ``add_exception_handler`` Starlette stub'larında handler'ın tam
+    ``Exception`` alması beklenir; burada spesifik alt sınıflar (``AppError``,
+    ``RequestValidationError``) kullanılması FastAPI'de çalışma zamanında
+    tamamen geçerlidir (FastAPI bunu resmi olarak destekler) ancak mypy
+    stub'ları bunu tam ifade edemez — bu nedenle ``type: ignore`` gereklidir.
+    """
+    app.add_exception_handler(AppError, _handle_app_error)  # type: ignore[arg-type]
+    app.add_exception_handler(RequestValidationError, _handle_validation_error)  # type: ignore[arg-type]
     app.add_exception_handler(Exception, _handle_unexpected_error)
 
 

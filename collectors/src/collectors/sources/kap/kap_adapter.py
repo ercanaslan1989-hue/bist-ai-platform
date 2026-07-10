@@ -15,7 +15,7 @@ import httpx
 from bist_shared.exceptions import ServiceUnavailableError
 from bist_shared.logging import get_logger
 from collectors.interfaces import FetchParams, RawDataBatch, RawDataRecord
-from collectors.retry import AsyncRateLimiter, async_retry
+from collectors.retry import AsyncRateLimiter, MaxRetriesExceededError, async_retry
 
 logger = get_logger(__name__)
 
@@ -39,9 +39,7 @@ class KapAnnouncementsAdapter:
         self._endpoint_path = announcements_endpoint_path
         self._owns_client = http_client is None
         self._client = http_client or httpx.AsyncClient(timeout=request_timeout_seconds)
-        self._rate_limiter = rate_limiter or AsyncRateLimiter(
-            max_concurrent=2, min_interval_seconds=0.5
-        )
+        self._rate_limiter = rate_limiter or AsyncRateLimiter(max_concurrent=2, min_interval_seconds=0.5)
 
     def get_source_name(self) -> str:
         return "kap"
@@ -79,7 +77,7 @@ class KapAnnouncementsAdapter:
 
         try:
             rows = await self._fetch_raw(params.symbol, params.start_date, params.end_date)
-        except httpx.HTTPError as exc:
+        except (httpx.HTTPError, MaxRetriesExceededError) as exc:
             logger.error("kap_fetch_failed", symbol=params.symbol, error=str(exc))
             raise ServiceUnavailableError(
                 message="KAP bildirim servisine ulaşılamadı.",

@@ -32,7 +32,7 @@ async def client(app: FastAPI) -> AsyncIterator[AsyncClient]:
     # yanıtına çevrilmesini sağlar. Varsayılan (True) davranış, test/debug
     # kolaylığı için istisnayı doğrudan teste fırlatır — bu da handler'ın
     # üretimdeki gerçek davranışını test etmemizi engeller.
-    transport = ASGITransport(app=app, raise_app_exceptions=False)
+    transport = ASGITransport(app=app, raise_app_exceptions=False)  # type: ignore[arg-type]
     async with AsyncClient(transport=transport, base_url="http://testserver") as ac:
         yield ac
 
