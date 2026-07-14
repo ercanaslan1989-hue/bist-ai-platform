@@ -67,6 +67,22 @@ async def test_async_retry_only_catches_specified_exceptions() -> None:
 
 
 @pytest.mark.asyncio
+async def test_async_retry_can_reraise_last_error_on_exhaustion() -> None:
+    call_count = 0
+
+    @async_retry(max_attempts=2, base_delay_seconds=0.01, raise_last_error_on_exhaustion=True)
+    async def always_fails() -> str:
+        nonlocal call_count
+        call_count += 1
+        raise ConnectionError("kalıcı hata")
+
+    with pytest.raises(ConnectionError, match="kalıcı hata"):
+        await always_fails()
+
+    assert call_count == 2
+
+
+@pytest.mark.asyncio
 async def test_rate_limiter_allows_sequential_calls() -> None:
     limiter = AsyncRateLimiter(max_concurrent=2, min_interval_seconds=0.01)
 

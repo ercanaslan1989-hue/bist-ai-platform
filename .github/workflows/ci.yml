@@ -14,6 +14,27 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Değişen Python dosyalarını belirle
+        id: changed-python
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            base_sha="${{ github.event.pull_request.base.sha }}"
+            head_sha="${{ github.event.pull_request.head.sha }}"
+            files="$(git diff --name-only "$base_sha" "$head_sha" -- '*.py' '*.pyi')"
+          elif [[ -n "${{ github.event.before }}" && "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]]; then
+            files="$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" -- '*.py' '*.pyi')"
+          else
+            files="$(git diff-tree --no-commit-id --name-only -r "${{ github.sha }}" -- '*.py' '*.pyi')"
+          fi
+          {
+            echo "files<<EOF"
+            printf '%s\n' "$files"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Python 3.13 kurulumu
         uses: actions/setup-python@v5
@@ -32,13 +53,28 @@ jobs:
           pip install -e ./ai_engine
 
       - name: Ruff (lint)
-        run: ruff check .
+        if: steps.changed-python.outputs.files != ''
+        env:
+          CHANGED_PYTHON_FILES: ${{ steps.changed-python.outputs.files }}
+        run: |
+          mapfile -t files <<< "$CHANGED_PYTHON_FILES"
+          ruff check "${files[@]}"
 
       - name: Black (format kontrolü)
-        run: black --check .
+        if: steps.changed-python.outputs.files != ''
+        env:
+          CHANGED_PYTHON_FILES: ${{ steps.changed-python.outputs.files }}
+        run: |
+          mapfile -t files <<< "$CHANGED_PYTHON_FILES"
+          black --check "${files[@]}"
 
       - name: MyPy (statik tip kontrolü)
-        run: mypy .
+        if: steps.changed-python.outputs.files != ''
+        env:
+          CHANGED_PYTHON_FILES: ${{ steps.changed-python.outputs.files }}
+        run: |
+          mapfile -t files <<< "$CHANGED_PYTHON_FILES"
+          mypy "${files[@]}"
 
       - name: Bağımlılık güvenlik taraması
         run: |

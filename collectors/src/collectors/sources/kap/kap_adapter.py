@@ -39,7 +39,9 @@ class KapAnnouncementsAdapter:
         self._endpoint_path = announcements_endpoint_path
         self._owns_client = http_client is None
         self._client = http_client or httpx.AsyncClient(timeout=request_timeout_seconds)
-        self._rate_limiter = rate_limiter or AsyncRateLimiter(max_concurrent=2, min_interval_seconds=0.5)
+        self._rate_limiter = rate_limiter or AsyncRateLimiter(
+            max_concurrent=2, min_interval_seconds=0.5
+        )
 
     def get_source_name(self) -> str:
         return "kap"
@@ -48,7 +50,12 @@ class KapAnnouncementsAdapter:
         if self._owns_client:
             await self._client.aclose()
 
-    @async_retry(max_attempts=3, base_delay_seconds=0.5, retry_on=(httpx.HTTPError,))
+    @async_retry(
+        max_attempts=3,
+        base_delay_seconds=0.5,
+        retry_on=(httpx.HTTPError,),
+        raise_last_error_on_exhaustion=True,
+    )
     async def _fetch_raw(
         self, symbol: str | None, start_date: date, end_date: date
     ) -> list[dict[str, object]]:
